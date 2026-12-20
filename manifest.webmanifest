@@ -1,0 +1,35 @@
+{
+  "name": "Zé Formiga Arcade",
+  "short_name": "Zé Formiga Arcade",
+  "description": "Os jogos do Formigueiro: a cobra e mais a caminho.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#2b2540",
+  "theme_color": "#2b2540",
+  "icons": [
+    {
+      "src": "icon-192-v23.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512-v23.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512-v23.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./"
+}
