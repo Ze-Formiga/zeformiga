@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#5b4bb0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zé Formiga Arcade">
+<title>Zé Formiga Arcade · Torrões</title>
+<link rel="stylesheet" href="kit.css">
+<style>#seg{position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}.bt{display:none}#ze,.comB .bt{display:flex}@media(max-width:430px){#li-p{display:none}}</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Torrões: encaixa as peças e limpa linhas"></canvas><div id="seg"></div>
+<div id="bar">
+ <button id="back" aria-label="Voltar ao Formigueiro"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="#3a1d0c" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <div class="p" id="sc-p" aria-label="Pontos"><small>Pontos</small><span id="sc">0</span></div><div class="p" id="nv-p" aria-label="Nível"><small>Nível</small><span id="nv">0</span></div><div class="p" id="li-p" aria-label="Linhas"><small>Linhas</small><span id="li">0</span></div>
+ <span class="sp"></span>
+ <img id="ret" alt="">
+ <button id="pz" aria-label="Pausa"><svg width="18" height="18"><rect x="3" y="2" width="4.500" height="14" rx="2" fill="#3a1d0c"/><rect x="10.500" y="2" width="4.500" height="14" rx="2" fill="#3a1d0c"/></svg></button>
+</div>
+<button class="bt" id="be" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bt" id="bd" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bt" id="bb" aria-label="Descer"><svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bt f" id="br" aria-label="Rodar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.500-5.400M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bt" id="bf" aria-label="Largar"><svg viewBox="0 0 24 24"><path d="M5 4l7 7 7-7M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="bt vazio" id="ze" aria-label="Chamar o Zé Formiga"><img src="av-ze-gamer.webp" alt="" style="border-radius:50%;width:70%;height:70%"><b id="zen" style="padding:0 6px;font-size:13px">0/5</b></button>
+<div id="ov"></div>
+<script src="jogo-base.js"></script>
+<script src="kit.js"></script>
+<script>
+// ===== Torrões: peças a cair, linhas a limpar e o Zé Formiga a dar uma ajuda =====
+const C=10,L=20,FORM={I:[[0,1],[1,1],[2,1],[3,1]],O:[[1,0],[2,0],[1,1],[2,1]],T:[[1,0],[0,1],[1,1],[2,1]],S:[[1,0],[2,0],[0,1],[1,1]],Z:[[0,0],[1,0],[1,1],[2,1]],J:[[0,0],[0,1],[1,1],[2,1]],L:[[2,0],[0,1],[1,1],[2,1]]},COR={I:5,O:7,T:3,S:0,Z:4,J:1,L:6},TAM={I:4,O:4,T:3,S:3,Z:3,J:3,L:3},TIPOS=Object.keys(FORM);
+const DIF={1:{n:'Fácil',k:1,ini:1,mx:9,lock:.8},2:{n:'Normal',k:1.5,ini:2,mx:15,lock:.55},3:{n:'Difícil',k:2.2,ini:5,mx:20,lock:.42}};
+let modo='torroes',M,pc,prox,guarda_,podeG,saco,pts,lin,niv,tg,tl,nl,comida,limp,limpT,tempo,comb,come,soft=false,rep=null,T=24,ox=0,oy=0,lay,fest=0,susto=0,ultT=false,recIni=0;
+const cel=(t,r)=>{let o=FORM[t];if(t==='O')return o;const n=TAM[t];for(let i=0;i<r;i++)o=o.map(([x,y])=>[n-1-y,x]);return o};
+const bate=(t,r,x,y)=>cel(t,r).some(([a,b])=>{const X=x+a,Y=y+b;return X<0||X>=C||Y>=L||(Y>=0&&M[Y][X])});
+const tira=()=>{if(!saco.length){saco=TIPOS.slice();for(let i=6;i>0;i--){const j=Math.random()*(i+1)|0;[saco[i],saco[j]]=[saco[j],saco[i]]}}const t=saco.pop();return{t,f:Math.random()<.30?Math.random()*4|0:-1,k:['morango','mirtilo','trevo'][Math.random()*3|0]}};
+function nasce(p){pc={...p,r:0,x:3,y:p.t==='I'?-1:0,vy:0};if(bate(pc.t,0,pc.x,pc.y)){pc.y--;if(bate(pc.t,0,pc.x,pc.y))return fim()}tl=0;nl=0;tg=0}
+function comeca(m){modo=m||modo;M=Array.from({length:L},()=>Array(C).fill(0));saco=[];prox=[tira(),tira(),tira()];guarda_=null;podeG=true;pts=lin=comida=comb=fest=susto=0;niv=DIF[K.dif].ini;limp=null;come=null;tempo=180;K.pops=[];K.parts=[];recIni=ZF.best(modo);nasce(seguinte());K.panel('');K.state='play';hud()}
+const seguinte=()=>{prox.push(tira());return prox.shift()};
+const grav=()=>Math.max(.022,.86*Math.pow(.80,niv-1));
+function mexe(d){if(!pc||limp||come)return false;if(bate(pc.t,pc.r,pc.x+d,pc.y))return false;pc.x+=d;renova();SOM.roer&&beepM(420,.03);return true}
+const beepM=(f,d)=>ZF_som(f,d),ZF_som=(f,d)=>{if(SOM.P.e)ZF.beep(f,d,'triangle')};
+function renova(){if(nl<14&&bate(pc.t,pc.r,pc.x,pc.y+1)){tl=0;nl++}}
+function roda(s){if(!pc||limp||come)return;if(pc.t==='O')return beepM(520,.03);const r=(pc.r+s+4)%4;for(const[x,y]of[[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[-2,0],[2,0],[0,-2],[-1,1],[1,1]])if(!bate(pc.t,r,pc.x+x,pc.y+y)){pc.x+=x;pc.y+=y;pc.r=r;ultT=pc.t==='T';renova();return beepM(560,.04)}}
+function deixa(){if(!pc||limp||come)return;let n=0;while(!bate(pc.t,pc.r,pc.x,pc.y+1)){pc.y++;n++}pts+=n*2;if(n>2){for(const[a,b]of cel(pc.t,pc.r))K.faisca(px(pc.x+a+.5),py(pc.y+b+1),2,'#fff',60)}ultT=ultT&&n===0;poisa(true)}
+function troca(){if(!pc||!podeG||limp||come)return;const a={t:pc.t,f:pc.f,k:pc.k};podeG=false;SOM.poder();if(guarda_){const g=guarda_;guarda_=a;nasce(g)}else{guarda_=a;nasce(seguinte())}hud()}
+function poisa(forte){let fora=true;const c=cel(pc.t,pc.r);const cant=pc.t==='T'&&ultT?[[0,0],[2,0],[0,2],[2,2]].filter(([a,b])=>{const X=pc.x+a,Y=pc.y+b;return X<0||X>=C||Y>=L||(Y>=0&&M[Y][X])}).length>2:false;c.forEach(([a,b],i)=>{const Y=pc.y+b;if(Y>=0){M[Y][pc.x+a]={c:COR[pc.t],f:i===pc.f?pc.k:0};fora=false}});SOM.pousa();if(forte&&!RM)lay.treme=.12;pc=null;podeG=true;if(fora)return fim();
+ const cheias=[];for(let y=0;y<L;y++)if(M[y].every(Boolean))cheias.push(y);if(cheias.length){limp=cheias;limpT=RM?.12:.34;const n=cheias.length;comb++;const base=[0,100,300,500,800][n]*(cant?2:1),g=Math.round((base+(comb>1?50*(comb-1):0))*Math.min(10,niv)*DIF[K.dif].k);pts+=g;let nc=0;for(const y of cheias)for(let x=0;x<C;x++){if(M[y][x].f){nc++;K.faisca(px(x+.5),py(y+.5),8,'#ffd23f',150)}K.faisca(px(x+.5),py(y+.5),n>3?5:3,CORES[M[y][x].c],n>3?230:150)}
+  const yy=py(cheias[0]);K.pop(px(5),yy,(cant?'Rodopio! ':'')+['','','Duas de uma vez!','Três de uma vez!','QUATRO LINHAS!'][n]+(n<2&&!cant?'+'+g:' +'+g),n>3?'#ffd23f':'#fff',n>3?30:22);if(comb>2)K.pop(px(5),yy+34,'Sequência de '+comb,'#9ff0dc',20);
+  if(nc){comida=Math.min(5,comida+nc);SOM.apanha(comida*2);if(comida===5)K.pop(px(5),py(3),'O Zé Formiga está pronto!','#ffd23f',24)}n>3?SOM.ouro():SOM.entrega(n*2);fest=n>3?1.6:.8}else{comb=0;depois()}hud()}
+const CORES=['#f2404a','#ffa02a','#ffd62e','#5cc238','#24b8c2','#4870f0','#b857e6','#f7f2ea'];
+function depois(){if(K.state!=='play')return;nasce(seguinte());hud()}
+function fecha(){const n=limp.length;for(const y of limp){M.splice(y,1);M.unshift(Array(C).fill(0))}limp=null;lin+=n;const v=Math.min(DIF[K.dif].mx,DIF[K.dif].ini+(lin/10|0));if(v>niv){niv=v;SOM.dia();K.pop(px(5),py(9),'Nível '+niv,'#bfe3ff',28)}depois()}
+// o Zé Formiga atravessa o poço e come a linha de baixo
+function chama(){if(comida<5||limp||come||K.state!=='play')return;let y=L-1;if(!M[y].some(Boolean)){K.pop(px(5),py(15),'Ainda não há nada para comer','#fff',18);return}comida=0;come={x:-1.2,n:0,k:0};SOM.medalha();hud()}
+function hud(){K.put('sc',K.num(pts));K.put('nv',niv);if(modo==='torroes')K.put('li',lin);$('ze').classList.toggle('vazio',comida<5);K.put('zen',comida+'/5')}
+async function fim(tempoFora){if(K.state==='over')return;K.state='over';pc=null;SOM.fim();const p=pts,m=modo;setTimeout(()=>{if(K.state!=='over')return;K.fim(tempoFora?'Tempo!':'Até cima!',`<p>${lin} ${lin===1?'linha':'linhas'} · Nível ${niv} · ${DIF[K.dif].n}</p>`,p,p>recIni,{modo:m})},tempoFora?250:900);if(p>recIni)await ZF.submit(m,p,K.dif)}
+const px=x=>ox+x*T,py=y=>oy+y*T;
+function mede(){const W=K.SW,H=K.SH,t=K.topo,al=W>H*1.05,s=K.seg;const botoes=TOQUE;if(al){T=Math.floor(Math.min((H-t-12-s.b)/L,(W*.42)/C));ox=Math.round(W/2-C*T/2);oy=Math.round(t+(H-t-s.b-L*T)/2)}else{const rb=botoes?Math.min(150,H*.17):14;const cimaH=Math.min(84,H*.10);T=Math.floor(Math.min((W-16)/C,(H-t-cimaH-rb-s.b)/L));ox=Math.round(W/2-C*T/2);oy=Math.round(t+cimaH+Math.max(0,(H-t-cimaH-rb-s.b-L*T)/2))}
+ lay={al,treme:0};const b=(id,x,y,z)=>{const e=$(id);e.style.left=x-z/2+'px';e.style.top=y-z/2+'px';e.style.width=e.style.height=z+'px'};
+ document.body.classList.toggle('comB',botoes);if(botoes){if(al){const z=clamp((ox-s.l)*.29,48,84),yb=H-s.b-z*.5-16,xl=s.l+ox/2,xr=ox+C*T+(W-s.r-ox-C*T)/2;b('be',xl-z*.62,yb-z*.9,z);b('bd',xl+z*.62,yb-z*.9,z);b('bb',xl,yb,z);b('br',xr+z*.5,yb-z*.9,z*1.15);b('bf',xr-z*.6,yb-z*.1,z);b('ze',xr+z*.68,yb+z*.12,z*.86);lay.lim=yb-z*1.6}else{const y0=oy+L*T,h=H-s.b-y0,z=Math.min(62,(W-20)/6.1),y=y0+h/2;['be','bd','bb','ze','bf','br'].forEach((id,i)=>b(id,10+(W-20)*(i+.5)/6,y,z*(id==='br'?1.08:1)))}}
+ else{const z=70;b('ze',al?ox+C*T+Math.min(150,(W-ox-C*T)/2):W-46,al?H-70:H-46,z)}}
+function bloco(x,y,s,c,f,g){(g||K.cx).globalAlpha=1;K.spr('cubo'+c,x+s/2,y+s/2,s*1.0);if(f)K.spr(f,x+s/2,y+s/2,s*.80)}
+function mini(p,x,y,s,ap){if(!p)return;const c=cel(p.t,0),xs=c.map(a=>a[0]),ys=c.map(a=>a[1]),w=Math.max(...xs)-Math.min(...xs)+1,h=Math.max(...ys)-Math.min(...ys)+1;K.cx.globalAlpha=ap?.45:1;c.forEach(([a,b],i)=>{const X=x+(a-Math.min(...xs)-w/2)*s,Y=y+(b-Math.min(...ys)-h/2)*s;K.spr('cubo'+COR[p.t],X+s/2,Y+s/2,s);if(i===p.f)K.spr(p.k,X+s/2,Y+s/2,s*.8)});K.cx.globalAlpha=1}
+function caixa(x,y,w,h,t){const cx=K.cx;cx.fillStyle='rgba(24,10,44,.62)';K.rr(x,y,w,h,14);cx.fill();cx.strokeStyle='rgba(255,233,194,.35)';cx.lineWidth=2;cx.stroke();if(t){cx.font=`700 ${Math.min(14,w*.17)}px Poppins,system-ui,sans-serif`;cx.textAlign='center';cx.fillStyle='#ffe9c2';cx.fillText(t,x+w/2,y+17)}}
+function pinta(now){const cx=K.cx;K.fundo('tarde');if(!lay)return;cx.save();if(lay.treme>0)cx.translate(0,lay.treme*30);
+ cx.fillStyle='rgba(28,12,50,.86)';K.rr(ox-8,oy-8,C*T+16,L*T+16,16);cx.fill();cx.strokeStyle='#ffe9c2';cx.lineWidth=4;cx.stroke();cx.fillStyle='rgba(255,255,255,.045)';for(let x=0;x<C;x+=2)cx.fillRect(px(x),oy,T,L*T);cx.strokeStyle='rgba(255,255,255,.06)';cx.lineWidth=1;cx.beginPath();for(let y=1;y<L;y++){cx.moveTo(ox,py(y)+.5);cx.lineTo(ox+C*T,py(y)+.5)}cx.stroke();
+ if(M){const f=limp?clamp(limpT/(RM?.12:.34),0,1):0;for(let y=0;y<L;y++){const l=limp&&limp.includes(y);for(let x=0;x<C;x++){const q=M[y][x];if(!q)continue;if(come&&y===L-1&&x<come.x+.4)continue;if(l){const s=T*(f<.6?f/.6:1);cx.globalAlpha=1;K.spr('cubo'+(f>.6?7:q.c),px(x+.5),py(y+.5),s)}else bloco(px(x),py(y),T,q.c,q.f)}}
+  if(pc){let g=pc.y;while(!bate(pc.t,pc.r,pc.x,g+1))g++;const c=cel(pc.t,pc.r);if(g>pc.y){cx.strokeStyle=CORES[COR[pc.t]];cx.lineWidth=2;cx.fillStyle='rgba(255,255,255,.10)';for(const[a,b]of c)if(g+b>=0){K.rr(px(pc.x+a)+2,py(g+b)+2,T-4,T-4,T*.2);cx.fill();cx.stroke()}}
+   c.forEach(([a,b],i)=>{if(pc.y+b<0)return;bloco(px(pc.x+a),py(pc.y+b),T,COR[pc.t],i===pc.f?pc.k:0)})}
+  if(come){const y=py(L)-1;K.heroi(RM?0:(now/60|0)%8,px(come.x),y,T*2.3,1)}}
+ cx.restore();
+ // peças seguintes, guardada e a formiga a assistir
+ if(prox){if(lay.al){const w=clamp(ox-K.seg.l-30,90,140),xl=ox-14-w,xr=ox+C*T+14,h3=Math.min(L*T*.44,240,lay.lim?Math.max(92,lay.lim-oy):1e4),s=Math.min(24,w/5.2,(h3-20)/7.6);caixa(xl,oy,w,s*4.4,'Guardada');mini(guarda_,xl+w/2,oy+s*2.6,s,!podeG);caixa(xr,oy,w,h3,'A seguir');prox.forEach((p,i)=>mini(p,xr+w/2,oy+18+(h3-18)*(i+.5)/3,s*(i?.8:1)));const hz=Math.min(150,L*T*.26),xz=xl+w/2,yz=oy+s*4.4+hz+20;if(!TOQUE||yz<K.SH-230)bicho(now,xz,yz,hz);if(modo!=='torroes')relogio(xr+w/2,oy+h3+34)}
+  else{const h=oy-14-K.topo,y=K.topo+2,w=Math.min(84,h*1.25);if(h>30){const s=Math.min(16,h/4.4);caixa(ox-6,y,w,h,'');mini(guarda_,ox-6+w/2,y+h/2,s,!podeG);if(!guarda_){cx.fillStyle='rgba(255,233,194,.8)';cx.font='700 11px Poppins,system-ui,sans-serif';cx.textAlign='center';cx.fillText('Guardar',ox-6+w/2,y+h/2+4)}const wx=Math.min(C*T*.56,w*2.4),xr=ox+C*T+6-wx;caixa(xr,y,wx,h,'');const s2=Math.min(s,wx/13.2);prox.forEach((p,i)=>mini(p,xr+wx*(i+.5)/3,y+h/2,s2*(i?.88:1)));bicho(now,(ox-6+w+xr)/2,oy-10,Math.min(h*1.15,62));if(modo!=='torroes')relogio(px(5),oy+30)}}}
+ K.pintaEf()}
+function relogio(x,y){const s=Math.max(0,Math.ceil(tempo));K.texto((s/60|0)+':'+String(s%60).padStart(2,'0'),x,y,28,s<=15?'#ff8a7a':'#fff')}
+function bicho(now,x,y,h){const alto=M&&M.findIndex(l=>l.some(Boolean)),perigo=alto>=0&&alto<5;K.sombra(x,y,h*.26);if(K.state==='over')K.heroi(11,x,y,h);else if(come)return;else if(fest>0)K.heroi(12,x,y-(RM?0:Math.abs(Math.sin(now/110))*h*.12),h);else K.heroi(10,x,y,h,1,perigo&&!RM?Math.sin(now/60)*.05:RM?0:Math.sin(now/500)*.03)}
+function passo(dt){if(lay.treme>0)lay.treme-=dt;if(fest>0)fest-=dt;if(modo!=='torroes'&&!limp&&!come){tempo-=dt;if(tempo<=0){tempo=0;return fim(true)}if(tempo<10&&Math.ceil(tempo)!==Math.ceil(tempo+dt))beepM(880,.06)}
+ if(come){come.x+=dt*(RM?14:8);const q=Math.floor(come.x);while(come.k<Math.min(C,q+1)){if(M[L-1][come.k]){come.n++;K.faisca(px(come.k+.5),py(L-.5),4,CORES[M[L-1][come.k].c],130);SOM.roer()}come.k++}if(come.x>C+.8){const g=Math.round(come.n*20*DIF[K.dif].k);pts+=g;K.pop(px(5),py(L-2),'Nhac! +'+g,'#ffd23f',26);M.splice(L-1,1);M.unshift(Array(C).fill(0));lin++;come=null;if(pc&&bate(pc.t,pc.r,pc.x,pc.y))pc.y--;hud()}return}
+ if(limp){limpT-=dt;if(limpT<=0)fecha();return}
+ if(rep){rep.t-=dt;if(rep.t<=0){mexe(rep.d);rep.t=.045}}
+ if(!pc)return;const ch=bate(pc.t,pc.r,pc.x,pc.y+1);if(ch){tl+=dt;if(tl>=DIF[K.dif].lock||(soft&&tl>.12))poisa()}else{const v=soft?Math.min(.04,grav()):grav();tg+=dt;while(tg>=v&&pc&&!bate(pc.t,pc.r,pc.x,pc.y+1)){tg-=v;pc.y++;ultT=false;if(soft)pts++;tl=0}if(soft)hud()}}
+function pronto(){K.state='ready';soft=false;rep=null;K.panel(`<h1>Torrões</h1><canvas class="h" data-i="ze"></canvas><p>Encaixa os torrões e limpa linhas. Apanha 5 comidas para chamar o Zé Formiga, que come a linha de baixo.</p>${K.top('torroes')}${K.difs()}<button class="cta" id="go">Jogar</button><button class="chip" id="go3">3 minutos contra o relógio</button><p class="tip">Recordes: ${K.num(ZF.best('torroes'))} · 3 minutos: ${K.num(ZF.best('torroes3m'))}</p><button class="ghost" id="aj">Como se joga</button>`);$('go').onclick=()=>comeca('torroes');$('go3').onclick=()=>comeca('torroes3m');$('aj').onclick=K.ajuda}
+const TEC={ArrowLeft:'e',a:'e',ArrowRight:'d',d:'d',ArrowDown:'b',s:'b',ArrowUp:'r',w:'r',x:'r',z:'l',' ':'f',c:'g',Shift:'g',Enter:'z',f:'z'};
+function faz(k,on){if(k==='e'||k==='d'){const d=k==='e'?-1:1;if(on){mexe(d);rep={d,t:.17}}else if(rep&&rep.d===d)rep=null}else if(k==='b')soft=on;else if(on&&K.state==='play'){if(k==='r')roda(1);else if(k==='l')roda(-1);else if(k==='f')deixa();else if(k==='g')troca();else if(k==='z')chama()}}
+for(const[id,k]of[['be','e'],['bd','d'],['bb','b'],['br','r'],['bf','f'],['ze','z']]){const e=$(id);e.addEventListener('pointerdown',v=>{v.preventDefault();if(K.state!=='play')return;try{e.setPointerCapture(v.pointerId)}catch(_){}faz(k,true)});for(const t of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(t,()=>faz(k,false))}
+// gestos no poço: arrastar move, toque roda, deslizar depressa para baixo larga, tocar na caixa guarda
+let g=null;$('cv').addEventListener('pointerdown',e=>{if(K.state!=='play'||g)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),m:false}});
+addEventListener('pointermove',e=>{if(!g||g.id!==e.pointerId||K.state!=='play')return;const dx=e.clientX-g.x,p=Math.max(22,T*.9);if(Math.abs(dx)>p){const n=Math.trunc(dx/p);for(let i=0;i<Math.abs(n);i++)mexe(Math.sign(n));g.x+=n*p;g.m=true;g.y=e.clientY}const dy=e.clientY-g.y;soft=dy>p*1.3&&performance.now()-g.t>260;if(soft)g.m=true});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!g||g.id!==e.pointerId)return;const dy=e.clientY-g.y0,dx=Math.abs(e.clientX-g.x0),dt=performance.now()-g.t;soft=false;if(K.state==='play'&&t==='pointerup'){if(dy>60&&dy>dx*1.4&&dt<260)deixa();else if(!g.m&&Math.abs(dy)<16&&dx<16){const al=lay.al,w=Math.min(84,(oy-14-K.topo)*1.25);if(al?(e.clientX<ox-10&&e.clientY<oy+130):(e.clientY<oy&&e.clientX<ox+w))troca();else if(pc)roda(e.clientX<px(3)&&!TOQUE?-1:1)}}g=null});
+$('ze').querySelector('img').src=ZF.avatarSrc();
+K.liga({id:'torroes',nome:'Torrões',dif:DIF,imgs:['obj','cubos','ze','flores','flores2'],mede,pinta,passo,pronto,recomeca:()=>comeca(),infoPausa:()=>`Nível ${niv} · ${lin} linhas`,vivo:()=>niv>8||(modo!=='torroes'&&tempo<30),larga:()=>{soft=false;rep=null;g=null},
+ tecla:(e,on)=>{const k=TEC[e.key]||TEC[e.key.toLowerCase&&e.key.toLowerCase()];if(!k)return false;if(on&&e.repeat)return true;faz(k,on);return true},
+ ajuda:()=>[['cubo5',TOQUE?'Arrasta para mover, toca para rodar. Desliza depressa para baixo para largar a peça.':'Setas para mover e rodar. Espaço larga a peça.'],['cubo7',TOQUE?'Toca na caixa da esquerda para guardar uma peça.':'Tecla C guarda uma peça para depois.'],['cubo3','Quanto mais linhas de uma vez, mais pontos. Limpar em jogadas seguidas também dá bónus.'],['morango','Algumas peças trazem comida. Apanha-a limpando a linha.'],['ze','Com 5 comidas, chama o Zé Formiga'+(TOQUE?'.':' com a tecla F.')+' Ele come a linha de baixo toda!']]});
+</script>
+</body>
+</html>

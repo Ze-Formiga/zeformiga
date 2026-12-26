@@ -29,7 +29,7 @@ const ZF=(()=>{
  async function submit(mode,score,level){
   const n=player();if(!n||score<=0)return {ok:false};
   const loc=LS.get('zf-best',{}),k=n+'|'+mode;if(score>(loc[k]||0)){loc[k]=score;LS.set('zf-best',loc)}
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n,s:Math.min(score,1000000),lv:Math.max(1,Math.min(9,level||1)),w:false,m:mode,d:Date.now()};
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n,s:Math.min(score,9999999),lv:Math.max(1,Math.min(9,level||1)),w:false,m:mode,d:Date.now()};
   const net=LS.get('snake-net',{});net.queue=(net.queue||[]).concat([rec]).slice(-300);LS.set('snake-net',net);
   try{await flush()}catch(e){}
   return {ok:true};
@@ -43,5 +43,5 @@ const ZF=(()=>{
  function ground(){const ui=LS.get('arcade-ui',{});return ui}
  let actx=null,sound=LS.get('snake-capa',{}).sound!==false;
  function beep(f,d,type){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
- return {player,me,best,top,submit,flush,avatarSrc,loadImg,home,guard,beep,LS};
+ return {rpc,player,me,best,top,submit,flush,avatarSrc,loadImg,home,guard,beep,LS};
 })();

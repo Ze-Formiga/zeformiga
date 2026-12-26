@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#150d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zé Formiga Arcade">
+<title>Zé Formiga Arcade · Enxame</title>
+<link rel="stylesheet" href="kit.css">
+<style>#seg{position:fixed;visibility:hidden;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="Enxame: defende o formigueiro dos insectos voadores"></canvas><div id="seg"></div>
+<div id="bar">
+ <button id="back" aria-label="Voltar ao Formigueiro"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="#3a1d0c" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <div class="p" id="sc-p" aria-label="Pontos"><small>Pontos</small><span id="sc">0</span></div><div class="p" id="vg-p" aria-label="Vaga"><small>Vaga</small><span id="vg">0</span></div>
+ <div class="p" id="lives"></div><span class="sp"></span>
+ <img id="ret" alt="">
+ <button id="pz" aria-label="Pausa"><svg width="18" height="18"><rect x="3" y="2" width="4.500" height="14" rx="2" fill="#3a1d0c"/><rect x="10.500" y="2" width="4.500" height="14" rx="2" fill="#3a1d0c"/></svg></button>
+</div>
+<button class="bt" id="go_" aria-label="Gota gigante"><span></span><b id="gon">1</b></button>
+<div id="ov"></div>
+<script src="jogo-base.js"></script>
+<script src="kit.js"></script>
+<script>
+// ===== Enxame: o Zé Formiga defende o formigueiro numa nave de casca de noz =====
+const W=12,DIF={1:{n:'Fácil',k:1,vidas:5,v:.78,tiro:1.5,hp:1},2:{n:'Normal',k:1.5,vidas:3,v:1,tiro:1,hp:1},3:{n:'Difícil',k:2.2,vidas:2,v:1.2,tiro:.68,hp:1.3}};
+// tipos: 0 vespa, 1 mosca, 2 joaninha, 3 escaravelho
+const TP=[{hp:1,p:50,h:1.15},{hp:1,p:70,h:1.05},{hp:2,p:90,h:1.2},{hp:3,p:140,h:1.35}];
+let H=18,T=30,ox=0,nv,ini,bal,tir,itens,vaga,vidas,pts,comb,arma,armaT,escudo,rapT,boss,fase,faseT,inv,balT,dirF,fx,fy,desce,mat,recIni,entra,abal=0,gotas=0,fim_=false,cor=0;
+const TOPE=()=>Math.max(2.1,K.topo/T+.85);
+const X=x=>ox+x*T,Y=y=>y*T;
+function comeca(){vaga=0;vidas=DIF[K.dif].vidas;pts=0;comb=0;arma=1;armaT=0;escudo=0;rapT=0;gotas=1;ini=[];bal=[];tir=[];itens=[];nv={x:W/2,y:H-2.2,ax:W/2,vx:0};inv=1.5;balT=0;boss=null;mat=0;fim_=false;K.pops=[];K.parts=[];recIni=ZF.best('enxame');K.panel('');K.state='play';proxima()}
+function proxima(){vaga++;ini=[];tir=[];boss=null;fase='entra';faseT=0;fx=0;fy=0;dirF=1;desce=0;
+ const f=(vaga-1)/5|0;if(vaga%5===0){const v=Math.round((105+f*55)*DIF[K.dif].hp*(K.dif===1?.75:1));boss={x:W/2,y:-3,hp:v,mx:v,t:0,m:0,mt:2,inv:0};K.pop(X(W/2),Y(H*.4),'Vespa-rainha!','#ffd23f',34);SOM.bota()}
+ else{const L=Math.min(5,3+(vaga/4|0)),C=Math.min(8,6+(vaga/4|0)),forma=vaga%4,dx=Math.min(1.5,(W-3.2)/(C-1)),pes=[1,Math.min(1,vaga*.16),Math.max(0,Math.min(.9,(vaga-3)*.12)),Math.max(0,Math.min(.8,(vaga-6)*.10))];let n=0;
+  for(let l=0;l<L;l++)for(let c=0;c<C;c++){const m=(C-1)/2,d=Math.abs(c-m);if(forma===1&&d>m-l*.6+.1&&l<3)continue;if(forma===2&&(l+c)%2)continue;if(forma===3&&d<.6&&l%2)continue;let s=pes.reduce((a,b)=>a+b),r=Math.random()*s,t=0;while(t<3&&(r-=pes[t])>0)t++;if(l===0&&vaga>4&&t<2)t=2;const hp=Math.round(TP[t].hp*(1+Math.max(0,vaga-5)*.09));ini.push({t,hp,cx:W/2+(c-m)*dx,cy:TOPE()+l*1.28,x:c<m?-2:W+2,y:-1-n*.12,e:-n*.055-.05,st:'entra',ph:Math.random()*6,s:c<m?-1:1,hit:0});n++}
+  K.pop(X(W/2),Y(H*.42),'Vaga '+vaga,'#fff',32);SOM.dia()}hud()}
+const vivos=()=>ini.length;
+function hud(){K.put('sc',K.num(pts));K.put('vg',vaga);K.vidas(vidas);K.put('gon',gotas);$('go_').classList.toggle('vazio',!gotas)}
+function dispara(){const v=16,q=nv.x,y=nv.y-1.0;const T_=(x,vx)=>bal.push({x,y,vx:vx||0,vy:-v});if(arma===1){T_(q-.98);T_(q+.98)}else if(arma===2){T_(q-.98);T_(q);T_(q+.98)}else{T_(q-1.0,-2.6);T_(q-.98);T_(q);T_(q+.98);T_(q+1.0,2.6)}if(!(cor++%2))ZF_b(820,.03)}
+const ZF_b=(f,d)=>{if(SOM.P.e)ZF.beep(f,d,'triangle')};
+function mira(x,y,v,a){const d=Math.atan2(nv.y-y,nv.x-x)+(a||0);tir.push({x,y,vx:Math.cos(d)*v,vy:Math.sin(d)*v,r:.17})}
+function morre(e){const m=1+Math.min(3,comb/12|0),g=Math.round(TP[e.t].p*(e.st==='mergulha'?2:1)*m*DIF[K.dif].k/5)*5;pts+=g;comb++;mat++;K.faisca(X(e.x),Y(e.y),14,[['#ffd23f','#3a2415'],['#5fe0a4','#e03444'],['#f0352c','#231016'],['#4870f0','#bcd2ff']][e.t],T*6);if(e.st==='mergulha'||m>1)K.pop(X(e.x),Y(e.y),'+'+g,m>1?'#ffd23f':'#fff',17);SOM.apanha(Math.min(9,comb%12));
+ const q=Math.random();if(q<.085+(arma===1?.05:0))itens.push({x:e.x,y:e.y,k:arma<3&&Math.random()<.5?'mel2':Math.random()<.4?'folha':Math.random()<.5?'trevo2':'gota',t:0});else if(q<.12&&vidas<DIF[K.dif].vidas&&mat>25){itens.push({x:e.x,y:e.y,k:'morango2',t:0});mat=0}}
+function apanha(i){SOM.poder();const p=(s,c)=>K.pop(X(nv.x),Y(nv.y-1.8),s,c||'#ffd23f',21);if(i.k==='mel2'){arma=Math.min(3,arma+1);armaT=22;p(arma===3?'Tiro em leque!':'Tiro triplo!')}else if(i.k==='folha'){escudo=1;p('Escudo de folha!','#bff29a')}else if(i.k==='trevo2'){rapT=9;p('Tiro rápido!','#bff29a')}else if(i.k==='gota'){gotas=Math.min(4,gotas+1);p('+1 gota gigante','#bfe3ff')}else{vidas++;p('+1 vida','#ff9aa5')}hud()}
+function bomba(){if(!gotas||K.state!=='play')return;gotas--;SOM.agua();abal=.35;tir=[];K.parts.length=0;for(let i=0;i<40;i++)K.parts.push({x:rnd(0,K.SW),y:rnd(0,K.SH*.8),vx:rnd(-60,60),vy:rnd(-200,60),t:0,l:rnd(.5,1),r:rnd(3,9),c:i%2?'#9fdcff':'#e2f6ff'});for(const e of ini){e.hp-=2;e.hit=.15}for(const e of ini.filter(e=>e.hp<=0))morre(e);ini=ini.filter(e=>e.hp>0);if(boss){boss.hp-=8;boss.inv=.2}hud()}
+function apanhado(){if(inv>0||K.state!=='play')return;if(escudo){escudo=0;inv=1.2;SOM.escudo();K.pop(X(nv.x),Y(nv.y-1.6),'O escudo aguentou!','#bff29a',20);return}vidas--;comb=0;SOM.ai();abal=.3;K.faisca(X(nv.x),Y(nv.y),24,['#ff7a45','#ffd23f','#fff'],T*8);if(arma>1)arma--;inv=2.2;tir=[];hud();if(vidas<=0)acaba()}
+async function acaba(){K.state='over';fim_=true;SOM.fim();const p=Math.round(pts),v=vaga;setTimeout(()=>{if(K.state==='over')K.fim('O enxame passou!',`<p>Vaga ${v} · ${DIF[K.dif].n}</p>`,p,p>recIni)},1100);if(p>recIni)await ZF.submit('enxame',p,K.dif)}
+function passo(dt){const D=DIF[K.dif],V=D.v*(1+Math.min(.6,vaga*.018));faseT+=dt;if(inv>0)inv-=dt;if(abal>0)abal-=dt;if(rapT>0)rapT-=dt;if(armaT>0){armaT-=dt;if(armaT<=0&&arma>1){arma--;armaT=arma>1?14:0}}
+ // nave
+ let tx=nv.ax;if(tecl.e||tecl.d){nv.ax=clamp(nv.x+((tecl.d?1:0)-(tecl.e?1:0))*2.2,1.1,W-1.1);tx=nv.ax}const x0=nv.x;nv.x+=clamp(tx-nv.x,-17*dt,17*dt);nv.x=clamp(nv.x,1.1,W-1.1);nv.vx=lerp(nv.vx,(nv.x-x0)/dt,.25);nv.y=H-2.2;
+ balT-=dt;if(balT<=0&&(ini.length||boss)){balT=rapT>0?.17:.27;dispara()}
+ for(const b of bal){b.x+=b.vx*dt;b.y+=b.vy*dt}bal=bal.filter(b=>b.y>-1&&!b.m);
+ for(const b of tir){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.g)b.vy+=b.g*dt;if(hyp(b.x-nv.x,(b.y-nv.y+.1)*.95)<.62+b.r*.6){b.m=1;apanhado()}}tir=tir.filter(b=>!b.m&&b.y<H+1&&b.y>-3&&b.x>-1&&b.x<W+1);
+ for(const i of itens){i.t+=dt;i.y+=dt*2.5;if(hyp(i.x-nv.x,i.y-nv.y)<1.35){i.m=1;apanha(i)}}itens=itens.filter(i=>!i.m&&i.y<H+1);
+ // formação: balança e desce devagar
+ const pend=ini.filter(e=>e.st!=='entra');if(ini.length&&!boss){const pr=ini.length?Math.max(...ini.map(e=>Math.abs(e.cx-W/2))):1,lim=Math.max(.3,W/2-.7-pr);fx+=dirF*V*dt*(.75+.9*(1-Math.min(1,ini.length/18)));if(Math.abs(fx)>lim){fx=Math.sign(fx)*lim;dirF=-dirF;desce=.34}if(desce>0){const q=Math.min(desce,dt*1.2);desce-=q;fy+=q}}
+ for(const e of ini){e.ph+=dt;if(e.hit>0)e.hit-=dt;if(e.st==='entra'){e.e+=dt*.62;const q=clamp(e.e,0,1),X0=e.s<0?-1.5:W+1.5,Px=e.s<0?.2:W-.2,Py=H*.52,gx=e.cx+fx,gy=e.cy+fy,a=1-q;e.x=a*a*X0+2*a*q*Px+q*q*gx;e.y=a*a*(-1.5)+2*a*q*Py+q*q*gy;if(q>=1)e.st='forma'}
+  else if(e.st==='forma'){e.x=e.cx+fx+(e.t===1?Math.sin(e.ph*2.4)*.16:0);e.y=e.cy+fy+Math.sin(e.ph*2)*.07;const pd=(e.t===0?.055:e.t===1?.075:e.t===2?.02:.012)*V*(.6+vaga*.035);if(Math.random()<pd*dt*(ini.length<6?3:1.4)&&ini.filter(z=>z.st==='mergulha').length<1+Math.min(4,vaga/3|0)){e.st='mergulha';e.vy=2;e.d=e.x<nv.x?1:-1;e.at=0;SOM.aranha()}}
+  else if(e.st==='mergulha'){e.at+=dt;const v=(e.t===1?6.4:5.2)*V;e.vy=Math.min(v,e.vy+dt*8);e.y+=e.vy*dt;const al=clamp((nv.x-e.x)*(e.t===0?1.5:.8),-3.6*V,3.6*V);e.x=clamp(e.x+(al+(e.t===1?Math.sin(e.at*7)*4.2:0))*dt,.5,W-.5);if(e.y>H+1){e.y=-1.4;e.st='volta'}}
+  else{const gx=e.cx+fx,gy=e.cy+fy;e.x+=(gx-e.x)*Math.min(1,dt*3);e.y+=Math.min(gy-e.y,dt*5);if(Math.abs(e.y-gy)<.1){e.st='forma'}}
+  if(e.y>0&&e.y<H*.72&&Math.random()<dt*(e.t===3?.16:e.t===2?.055:.045)*V/D.tiro*(ini.length<5?2:1)){if(e.t===3){for(const a of[-.28,0,.28])mira(e.x,e.y+.5,4.6*V,a)}else mira(e.x,e.y+.5,4.9*V)}
+  for(const b of bal)if(!b.m&&Math.abs(b.x-e.x)<.58*TP[e.t].h&&Math.abs(b.y-e.y)<.55*TP[e.t].h&&e.hp>0){b.m=1;e.hp--;e.hit=.09;if(e.hp<=0)morre(e);else ZF_b(300,.03)}
+  if(e.hp>0&&hyp(e.x-nv.x,e.y-nv.y)<1.02&&inv<=0){e.hp=0;morre(e);apanhado()}if(e.st==='forma'&&e.y>H-3.6){vidas=1;escudo=0;inv=0;apanhado();return}}
+ ini=ini.filter(e=>e.hp>0);
+ if(boss)chefe(dt,V,D);if(K.state!=='play')return;
+ if(!ini.length&&!boss&&faseT>1){const b=Math.round(150*vaga*D.k/10)*10;pts+=b;K.pop(X(W/2),Y(H*.35),'Vaga limpa! +'+b,'#9ff0dc',26);SOM.medalha();proxima()}
+ K.put('sc',K.num(pts))}
+function chefe(dt,V,D){const b=boss;b.t+=dt;if(b.inv>0)b.inv-=dt;const fur=b.hp<b.mx*.45;if(b.y<TOPE()+1.2&&b.m!==2)b.y+=dt*2.4;else{b.mt-=dt;if(b.m!==2)b.x=W/2+Math.sin(b.t*(fur?1.15:.8)*V)*(W/2-2.4);
+  if(b.m===2){b.vy+=dt*(b.sobe?-9:11);b.y+=b.vy*dt;if(!b.sobe)b.x+=clamp(nv.x-b.x,-1,1)*dt*2.4;if(b.y>H-3.4&&!b.sobe){b.sobe=1;b.vy=-1;abal=.25;SOM.bota()}if(b.sobe&&b.y<=TOPE()+1.2){b.y=TOPE()+1.2;b.m=0;b.mt=1.1;b.t=Math.asin(clamp((b.x-W/2)/(W/2-2.4),-1,1))/((fur?1.15:.8)*V)}}
+  else if(b.mt<=0){const q=Math.random();if(q<.42){const n=fur?11:8;for(let i=0;i<n;i++){const a=.35+(Math.PI-.7)*i/(n-1);tir.push({x:b.x,y:b.y+1,vx:Math.cos(a)*4.3*V,vy:Math.sin(a)*4.3*V,r:.2})}SOM.roubo();b.mt=(fur?1.05:1.6)*D.tiro}else if(q<.70){for(let i=0;i<3;i++)mira(b.x+(i-1)*.8,b.y+1.2,5.6*V,(i-1)*.1);b.mt=(fur?.7:1.0)*D.tiro}else if(q<.86&&ini.length<5){for(const s of[-1,1])ini.push({t:vaga>9?1:0,hp:1,cx:W/2+s*3.5,cy:TOPE()+3.6,x:b.x+s*1.5,y:b.y,e:1,st:'volta',ph:0,s,hit:0});SOM.aranha();b.mt=1.6}else{b.m=2;b.vy=-2.2;b.sobe=0;K.pop(X(b.x),Y(b.y+2),'!','#ff5a4a',46);b.mt=1}}}
+ for(const z of bal)if(!z.m&&Math.abs(z.x-b.x)<1.55&&Math.abs(z.y-b.y)<1.45){z.m=1;b.hp--;b.inv=.06;pts+=5;if(Math.random()<.3)K.faisca(X(z.x),Y(z.y),3,'#ffd23f',90)}
+ if(hyp(b.x-nv.x,b.y-nv.y)<2.0)apanhado();
+ if(b.hp<=0){const g=Math.round(1200*(1+(vaga/5|0)*.5)*D.k/10)*10;pts+=g;for(let i=0;i<5;i++)K.faisca(X(b.x+rnd(-1.4,1.4)),Y(b.y+rnd(-1.2,1.2)),22,['#ffd23f','#fff','#ff7a45'],T*9);K.pop(X(b.x),Y(b.y),'Rainha vencida! +'+g,'#ffd23f',28);SOM.ouro();abal=.5;tir=[];for(const e of ini)morre(e);ini=[];itens.push({x:b.x-.8,y:b.y,k:'mel2',t:0},{x:b.x+.8,y:b.y,k:vidas<D.vidas?'morango2':'folha',t:0});boss=null;faseT=-1.2}}
+const tecl={};
+function mede(){const t=K.topo;T=Math.min(K.SW/W,K.SH/16);H=clamp(K.SH/T,16,23);ox=(K.SW-W*T)/2;if(nv){nv.y=H-2.2}const e=$('go_'),z=66;e.style.width=e.style.height=z+'px';e.style.right=Math.max(12,K.seg.r+12)+'px';e.style.bottom=K.seg.b+14+'px'}
+function pinta(now){const cx=K.cx;K.fundo('noite');if(!nv){K.pintaEf();return}cx.save();if(abal>0&&!RM)cx.translate(rnd(-1,1)*abal*16,rnd(-1,1)*abal*16);
+ if(ox>30){cx.fillStyle='rgba(8,4,26,.38)';cx.fillRect(0,0,ox,K.SH);cx.fillRect(ox+W*T,0,ox+4,K.SH)}
+ for(const b of bal){const x=X(b.x),y=Y(b.y);cx.fillStyle='rgba(255,220,110,.35)';K.rr(x-T*.10,y-T*.10,T*.20,T*.62,T*.1);cx.fill();cx.fillStyle='#fff3c0';K.rr(x-T*.055,y-T*.18,T*.11,T*.40,T*.05);cx.fill()}
+ const bz=RM?0:(now/70|0)%2;
+ for(const e of ini){const h=TP[e.t].h*T*1.82;K.spr('bicho'+e.t+bz,X(e.x),Y(e.y)-h*.05,h,e.st==='mergulha'?clamp((nv.x-e.x)*-.10,-.5,.5):0);if(e.hit>0)K.brilho(X(e.x),Y(e.y),T*.9,'255,255,255',.75);if(TP[e.t].hp>1&&e.hp>1)for(let i=0;i<Math.min(4,e.hp);i++){cx.fillStyle='#fff';cx.beginPath();cx.arc(X(e.x)+(i-(Math.min(4,e.hp)-1)/2)*T*.2,Y(e.y)-h*.40,T*.055,0,7);cx.fill()}}
+ if(boss){const b=boss,h=T*5.2;K.spr('abelha'+bz,X(b.x),Y(b.y),h,b.m===2?0:Math.sin(now/500)*.05);if(b.inv>0)K.brilho(X(b.x),Y(b.y),T*2.2,'255,255,255',.4);const w=T*6,x=X(W/2)-w/2,y=Math.max(K.topo+6,Y(.4));cx.fillStyle='rgba(20,8,40,.7)';K.rr(x-3,y-3,w+6,16,8);cx.fill();cx.fillStyle=b.hp<b.mx*.45?'#ff5a5f':'#ffc62e';K.rr(x,y,Math.max(8,w*b.hp/b.mx),10,5);cx.fill()}
+ for(const i of itens){const y=Y(i.y),x=X(i.x);K.brilho(x,y,T*.95,'255,240,170',.55);if(i.k==='gota'){pingo(x,y,T*.8)}else K.spr(i.k,x,y,T*(i.k==='folha'?.55:.95),Math.sin(i.t*4)*.15)}
+ for(const b of tir){const x=X(b.x),y=Y(b.y),r=b.r*T;cx.fillStyle='rgba(255,90,74,.35)';cx.beginPath();cx.arc(x,y,r*1.9,0,7);cx.fill();cx.fillStyle='#ff5a4a';cx.beginPath();cx.arc(x,y,r*1.15,0,7);cx.fill();cx.fillStyle='#ffe3d0';cx.beginPath();cx.arc(x,y,r*.5,0,7);cx.fill()}
+ if(K.state!=='over'&&!(inv>0&&!RM&&Math.floor(now/90)%2)){const x=X(nv.x),y=Y(nv.y)+(RM?0:Math.sin(now/260)*T*.05),r=clamp(nv.vx*.018,-.28,.28);cx.save();cx.translate(x,y);cx.rotate(r);const f=RM?.7:.55+.3*Math.sin(now/40);const g=cx.createLinearGradient(0,T*1.15,0,T*(1.55+f));g.addColorStop(0,'#fff6c8');g.addColorStop(.4,'#ffb52e');g.addColorStop(1,'rgba(255,80,30,0)');cx.fillStyle=g;cx.beginPath();cx.moveTo(-T*.24,T*1.18);cx.quadraticCurveTo(0,T*(1.8+f),T*.24,T*1.18);cx.fill();K.spr('nave',0,0,T*2.75);cx.restore();if(escudo){cx.strokeStyle='rgba(160,240,130,.9)';cx.lineWidth=3;cx.fillStyle='rgba(160,240,130,.14)';cx.beginPath();cx.arc(x,y,T*1.5,0,7);cx.fill();cx.stroke()}}
+ cx.restore();if(K.state==='play'){let x=X(.2);const y=K.SH-K.seg.b-20;for(const[k,v,m]of[['mel2',arma>1?armaT:0,22],['trevo2',rapT,9]])if(v>0){K.spr(k,x+14,y,28);cx.fillStyle='rgba(20,8,40,.6)';K.rr(x+32,y-5,56,10,5);cx.fill();cx.fillStyle='#ffc62e';K.rr(x+33,y-4,54*Math.min(1,v/m),8,4);cx.fill();x+=104}if(comb>11)K.texto('×'+(1+Math.min(3,comb/12|0)),X(W-.9),K.topo+30,24,'#ffd23f')}
+ K.pintaEf()}
+function pingo(x,y,h){const cx=K.cx;cx.save();cx.translate(x-h*.36,y-h*.5);cx.scale(h/20,h/20);const g=cx.createLinearGradient(0,0,0,20);g.addColorStop(0,'#c8ecff');g.addColorStop(1,'#2b86dd');cx.fillStyle=g;cx.beginPath();cx.moveTo(7,0);cx.bezierCurveTo(9,5,14,8,14,13);cx.arc(7,13,7,0,Math.PI);cx.bezierCurveTo(0,8,5,5,7,0);cx.fill();cx.fillStyle='rgba(255,255,255,.75)';cx.beginPath();cx.ellipse(4.5,13,1.4,2.6,.3,0,7);cx.fill();cx.restore()}
+function pronto(){K.state='ready';nv=null;K.vidas(DIF[K.dif].vidas);K.panel(`<h1>Enxame</h1><canvas class="h" data-i="nave"></canvas><p>Defende o formigueiro numa casca de noz! A cada 5 vagas aparece a Vespa-rainha.</p>${K.top()}${K.difs()}<button class="cta" id="go">Descolar</button><p class="tip">O teu recorde: ${K.num(ZF.best('enxame'))}</p><button class="ghost" id="aj">Como se joga</button>`);$('go').onclick=comeca;$('aj').onclick=K.ajuda}
+let dd=null;$('cv').addEventListener('pointerdown',e=>{if(K.state!=='play'||dd)return;dd={id:e.pointerId,x:e.clientX,n:nv.ax=nv.x}});addEventListener('pointermove',e=>{if(!nv||K.state!=='play')return;if(dd&&dd.id===e.pointerId)nv.ax=clamp(dd.n+(e.clientX-dd.x)/T*1.25,1.1,W-1.1);else if(!dd&&e.pointerType==='mouse')nv.ax=clamp((e.clientX-ox)/T,1.1,W-1.1)});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(dd&&dd.id===e.pointerId)dd=null});
+$('go_').addEventListener('pointerdown',e=>{e.preventDefault();bomba()});
+K.liga({id:'enxame',nome:'Enxame',dif:DIF,imgs:['obj','pecas','bichos','rainha','nave','ze','flores','flores2'],mede,pinta,passo,pronto,recomeca:comeca,infoPausa:()=>'Vaga '+vaga,vivo:()=>!!nv&&(!!boss||ini.length<5),larga:()=>{dd=null;tecl.e=tecl.d=false},
+ tecla:(e,on)=>{const k={ArrowLeft:'e',a:'e',A:'e',ArrowRight:'d',d:'d',D:'d'}[e.key];if(k){tecl[k]=on;return true}if((e.key===' '||e.key==='b')&&on){if(!e.repeat)bomba();return true}return false},
+ ajuda:()=>[['nave',TOQUE?'Arrasta o dedo em qualquer sítio para mover a nave. Os tiros saem sozinhos.':'Setas ou rato movem a nave. Os tiros saem sozinhos.'],['bicho00','As vespas e as moscas mergulham sobre ti. Apanhadas em pleno voo, valem o dobro.'],['bicho20','As joaninhas aguentam 2 tiros e os escaravelhos 3.'],['mel2','Mel: mais tiros de cada vez. Trevo: tiro mais rápido. Folha: escudo.'],['mirtilo2','Gota gigante: limpa os tiros e atinge todos.'+(TOQUE?' Está no botão azul.':' Tecla: espaço.')]]});
+$('go_').querySelector('span').innerHTML='<svg viewBox="0 0 18 22" style="width:30px;height:34px"><path d="M9 1C11 7 17 10 17 14A8 7.500 0 0 1 1 14C1 10 7 7 9 1Z" fill="#3b97e3" stroke="#1b5fa8" stroke-width="1.500"/></svg>';
+</script>
+</body>
+</html>
