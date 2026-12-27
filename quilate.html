@@ -192,7 +192,7 @@ addEventListener('pointerup',solta);addEventListener('pointercancel',()=>{mov=nu
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(E==='jogo')pausa();else if(E==='pausa'){painel('');E='jogo'}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pausa()});for(const k of['gesturestart','dblclick','contextmenu'])document.addEventListener(k,e=>e.preventDefault());
 addEventListener('resize',()=>{mede();for(const v of V.values()){v.x=px(v.k);v.y=py(v.k)}hud(true)});
-(async()=>{IM=await ZF.loadImg('qu-pedras.webp');if(!IM){painel('<h2>Não foi possível carregar as pedras</h2><button class="ct" onclick="location.reload()">Tentar outra vez</button>');return}try{await Promise.all([document.fonts.load('500 20px DMS'),document.fonts.load('600 20px DMS')])}catch(e){}mede();menu();window.PRONTO=true;requestAnimationFrame(quadro)})();
+(async()=>{IM=await ZF.loadImg('qu-pedras2.webp');if(!IM){painel('<h2>Não foi possível carregar as pedras</h2><button class="ct" onclick="location.reload()">Tentar outra vez</button>');return}try{await Promise.all([document.fonts.load('500 20px DMS'),document.fonts.load('600 20px DMS')])}catch(e){}mede();menu();window.PRONTO=true;requestAnimationFrame(quadro)})();
 </script>
 </body>
 </html>
