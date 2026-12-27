@@ -54,6 +54,7 @@ h1,h2{margin:0;font-family:var(--fh)}
 .game .t b{font-size:24px;font-family:var(--fh);line-height:1}
 .game .t span{font-size:15px}
 .game .go{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:#fff;color:#2b2540}
+.grp{display:flex;flex-direction:column;gap:12px}.grp+.grp{margin-top:10px}.grp h2{margin:0;font-family:var(--fh);font-size:22px;font-weight:800;line-height:1.2}
 .jgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (min-width:560px){.jgs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.jgs{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -83,7 +84,7 @@ h1,h2{margin:0;font-family:var(--fh)}
 .qr{background:#fff;padding:18px;border-radius:24px;align-self:center}
 .search{position:relative}
 .badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--ac);color:var(--on)}
-.n1g{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}.n1g .row{min-width:0;gap:8px}@media(min-width:600px){.n1g{grid-template-columns:1fr 1fr 1fr;gap:12px}}.n1{min-width:0;line-height:1.25}.n1>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n1 .sub{font-size:14px}.n1n{font-size:16px;font-weight:700}.n1p{font-size:15px;font-variant-numeric:tabular-nums}
+.n1g{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}.n1g .row{min-width:0;gap:7px}@media(min-width:600px){.n1g{grid-template-columns:1fr 1fr 1fr;gap:12px}}.n1{min-width:0;line-height:1.25}.n1>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n1 .sub{font-size:12px;letter-spacing:-.01em}@media(min-width:600px){.n1 .sub{font-size:14px}}.n1n{font-size:16px;font-weight:700}.n1p{font-size:15px;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 /* A · Autocolantes */
 .tA{--g:#a98bff;--tx:#2b2540;--mu:#4a4166;--ac:#2b2540;--on:#ffd166;--er:#b00020;--fh:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Bricolage Grotesque',system-ui,sans-serif;--lj:flex-start}
@@ -124,7 +125,7 @@ h1,h2{margin:0;font-family:var(--fh)}
 <script>
 const AVM={"rato": {"n": "Ratinho", "g": "amigos", "v": "#701fd4", "e": "#280b4c", "t": "white"}, "coelho": {"n": "Coelho", "g": "amigos", "v": "#fc6c03", "e": "#562501", "t": "ink"}, "joaninha": {"n": "Joaninha", "g": "amigos", "v": "#01c1bb", "e": "#005654", "t": "ink"}, "formiga": {"n": "Formiga", "g": "amigos", "v": "#0e1e44", "e": "#0f2048", "t": "white"}, "pintainho": {"n": "Pintainho", "g": "amigos", "v": "#e80954", "e": "#53031e", "t": "white"}, "duende": {"n": "Duende", "g": "amigos", "v": "#02832a", "e": "#01561b", "t": "white"}, "ze-gamer": {"n": "Zé gamer", "g": "formigas", "v": "#410a82", "e": "#290650", "t": "white"}, "ze-piloto": {"n": "Zé piloto", "g": "formigas", "v": "#081940", "e": "#091f4d", "t": "white"}, "ze-rebelde": {"n": "Zé rebelde", "g": "formigas", "v": "#cf310a", "e": "#531404", "t": "white"}, "ze-inventora": {"n": "Zé inventor", "g": "formigas", "v": "#02a6ae", "e": "#015256", "t": "ink"}, "f-agente-secreto": {"n": "Agente secreto", "g": "formigas", "v": "#01606a", "e": "#014e56", "t": "white"}, "f-atleta": {"n": "Atleta", "g": "formigas", "v": "#d04003", "e": "#561a01", "t": "white"}, "f-aviadora": {"n": "Aviadora", "g": "formigas", "v": "#07a86c", "e": "#035335", "t": "ink"}, "f-dancarina": {"n": "Dançarina", "g": "formigas", "v": "#400270", "e": "#310155", "t": "white"}, "f-gamer": {"n": "A Gamer", "g": "formigas", "v": "#005ba8", "e": "#002f56", "t": "white"}, "f-gulosa": {"n": "Gulosa", "g": "formigas", "v": "#e3196d", "e": "#4e0925", "t": "white"}, "f-imperadora": {"n": "Imperadora", "g": "formigas", "v": "#00246c", "e": "#001d56", "t": "white"}, "f-ladra-bolachas": {"n": "Ladra de bolachas", "g": "formigas", "v": "#d32d6e", "e": "#480f25", "t": "white"}, "f-pirata": {"n": "Pirata", "g": "formigas", "v": "#015983", "e": "#003a56", "t": "white"}, "f-rainha": {"n": "Rainha", "g": "formigas", "v": "#012d81", "e": "#011e56", "t": "white"}, "f-rapper": {"n": "Rapper", "g": "formigas", "v": "#420281", "e": "#2c0155", "t": "white"}, "f-superforte": {"n": "Superforte", "g": "formigas", "v": "#d24302", "e": "#561b01", "t": "white"}};
 const AV=Object.fromEntries(Object.keys(AVM).map(k=>[k,`<img src="av-${k}.webp" alt="">`]));
-const VERSAO=34;
+const VERSAO=35;
 const SB_URL='https://dfegdhybvopcwolzpthj.supabase.co',SB_KEY='sb_publishable_Kbyt_2ytEzcGNCCoyMmjwg_5IEREcxm';
 const AVK=['rato','coelho','joaninha','formiga','pintainho','duende'];
 const AVN=Object.fromEntries(Object.entries(AVM).map(([k,v])=>[k,v.n]));
@@ -155,8 +156,16 @@ async function rpc(fn,args){
  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
 }
 const em=e=>e&&e.err?(ERR[e.err]||e.err):'Sem ligação ao servidor. Verifica a internet.';
+// pontuações feitas sem rede, ou com o jogo fechado antes de o envio acabar
+async function enviaFila(){
+ const q=net().queue||[],feito=new Set();
+ for(const x of q){const t=tokOf(x.n);if(!t)continue;
+  try{const r=await rpc('snake_submit',{p_token:t,p_id:x.id,p_score:x.s,p_mode:x.m,p_level:x.lv,p_walls:!!x.w,p_played_at:new Date(x.d).toISOString()});if(r.ok||r.err==='DADOS_INVALIDOS')feito.add(x.id)}catch(e){break}}
+ if(feito.size){const n=net();n.queue=(n.queue||[]).filter(x=>!feito.has(x.id));LS.set('snake-net',n)}
+}
 async function refresh(){
  try{
+  await enviaFila();
   const l=await rpc('snake_players_list');
   players=l.map(p=>({name:p.name,has_pin:!!p.has_pin,avatar:p.avatar||null,theme:p.theme||'A',cor:p.cor||null,pin_kind:p.pin_kind||'num'}));LS.set('arcade-players',players);
   const t=tokens();for(const k in t)if(!players.some(p=>p.name.toLowerCase()===k))setToken(t[k].name,null);
@@ -171,6 +180,8 @@ function avHtml(p,cls='av'){const s=avOf(p);if(s)return `<span class="${cls}">${
 const GAMES={cerco:{n:'Noite de Cerco',modes:['cerco'],url:'cerco.html'},trincas:{n:'Trincas',modes:['trincas'],url:'trincas.html'},torroes:{n:'Torrões',modes:['torroes'],extra:['torroes3m','3 minutos'],url:'torroes.html'},enxame:{n:'Enxame',modes:['enxame'],url:'enxame.html'},ricochete:{n:'Ricochete',modes:['ricochete'],url:'ricochete.html'},escava:{n:'Escavadores',modes:['escava'],url:'escava.html'},migalhas:{n:'Migalhas',modes:['migalhas'],url:'migalhas.html'},cobra:{n:'Cobra',modes:['classico','orbita','livre','espiral'],url:'cobra.html'},labirinto:{n:'Labirinto',modes:['labirinto'],url:'labirinto.html'},saltos:{n:'Saltos',modes:['saltos'],url:'saltos.html'},zeformiga:{n:'A Grande Colheita',modes:['zeformiga'],url:'zeformiga.html'}};
 // clássicos sóbrios: abrem directamente (sem a aposta do Zé) e guardam os resultados neste aparelho
 const CLAS={quilate:{n:'Quilate',k:'qu-dados',url:'quilate.html',i:'<img src="jogo-quilate.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',r:d=>{const m=Math.max(d.dia&&d.dia.p||0,d.tempo||0,d.treino||0);return m?'Recorde: '+nf(m):''}},tangente:{n:'Tangente',k:'tg-dados',url:'tangente.html',i:'<img src="jogo-tangente.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',r:d=>{const n=Object.keys(d.n||{}).length;return n?n+' de 48 níveis':d.fim?'Recorde: '+nf(d.fim):''}}};
+// ordem e grupos da entrada
+const GRUPOS=[['Para todos',['trincas','torroes','ricochete','cobra','cerco','quilate','tangente']],['Para os mais novos',['zeformiga','saltos','enxame','migalhas','labirinto','escava']]];
 const DIFN={1:'Fácil',2:'Normal',3:'Difícil'},DIFC={1:'Normal',2:'Difícil',3:'Pesadelo'},difN=r=>(r.mode==='cerco'?DIFC:DIFN)[r.level];
 const nf=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f');
 const bestG=(name,g)=>records.filter(r=>r.name===name&&GAMES[g].modes.includes(r.mode)).reduce((m,r)=>Math.max(m,r.score),0);
@@ -247,7 +258,7 @@ function render(){
   const tops=Object.keys(GAMES).map(g=>[g,topG(g)]).filter(([,t])=>t);
   h=`<div class="top">${guest?'':avHtml(me)}<div class="who"><span>${guest?'A jogar':'Olá,'}</span><b>${guest?'sem nome':esc(me.name)}</b></div><button class="ghost" style="margin-left:auto" data-k="trocar">Trocar</button></div>
   <h1 style="font-size:32px">O que jogamos hoje?</h1>
-  <div class="jgs">${['zeformiga','trincas','cerco','torroes','enxame','ricochete','escava','migalhas','cobra','labirinto','saltos'].map(card).join('')}${Object.keys(CLAS).map(cardC).join('')}</div>
+  ${GRUPOS.map(([t,l])=>`<section class="grp"><h2>${t}</h2><div class="jgs">${l.map(g=>CLAS[g]?cardC(g):card(g)).join('')}</div></section>`).join('')}
   ${tops.length?`<div class="card n1g" style="padding:12px 16px"><span class="sub" style="grid-column:1/-1">Formiga n.º 1</span>${tops.map(([g,t])=>`<div class="row">${avHtml(P(t.name)||{name:t.name},'av mini')}<div class="n1"><span class="sub">${GAMES[g].n}</span><div class="n1n">${esc(t.name)}</div><div class="n1p">${nf(t.score)}</div></div></div>`).join('')}</div>`:''}
   <div class="two"><button class="card btn" data-k="perfil">O meu perfil</button><button class="card btn" data-k="honra">Quadro de honra</button></div>
   <button class="card btn" data-k="qr">Convidar para o Formigueiro</button>`;
@@ -312,11 +323,11 @@ const ICON={
  cobra:'<img src="jogo-cobra.webp" alt="" style="width:100%;height:100%">',
  zeformiga:'<img src="jogo-colheita.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  cobraOld:'<svg viewBox="0 0 92 92" aria-hidden="true"><rect x="3" y="3" width="86" height="86" rx="20" fill="#0d7a55" stroke="#2b2540" stroke-width="3"/><path d="M18 66 H44 Q54 66 54 56 V38 Q54 28 64 28 H70" fill="none" stroke="#2b2540" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 66 H44 Q54 66 54 56 V38 Q54 28 64 28 H70" fill="none" stroke="#fb923c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="70" cy="26" r="1.8" fill="#2b2540"/><circle cx="70" cy="31" r="1.8" fill="#2b2540"/><circle cx="30" cy="34" r="5" fill="#fff" stroke="#2b2540" stroke-width="2.5"/></svg>',
- trincas:'<img src="jogo-trincas.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
- torroes:'<img src="jogo-torroes.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
+ trincas:'<img src="jogo-trincas-2.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
+ torroes:'<img src="jogo-torroes-2.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  cerco:'<img src="jogo-cerco.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  enxame:'<img src="jogo-enxame.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
- ricochete:'<img src="jogo-ricochete.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
+ ricochete:'<img src="jogo-ricochete-2.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  escava:'<img src="jogo-escava.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  migalhas:'<img src="jogo-migalhas.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',
  labirinto:'<img src="jogo-labirinto.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',

@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #1b7fd1;outline-offset:2px}
 <div id="bar">
  <button id="back" aria-label="Voltar ao Formigueiro"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="#3a1d0c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  <div class="p" id="sun"><svg width="66" height="34" viewBox="0 0 74 36" aria-hidden="true"><path d="M8 32A29 25 0 0 1 66 32" fill="none" stroke="#d9b98a" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M3 33H71" stroke="#b9773a" stroke-width="2.5" stroke-linecap="round"/><circle id="sol" cx="8" cy="32" r="7.5" fill="#ffb51f" stroke="#fff" stroke-width="2"/></svg><div><small>Dia <span id="dy">1</span></small><b id="tm" aria-label="Segundos até ao pôr-do-sol">45</b></div></div>
- <div class="p" id="fdBox"><img id="mor" alt="Comida"><div class="f"><i id="fb"></i></div><span id="fd">0/6</span></div>
+ <div class="p" id="fdBox"><img id="mor" alt="Comida no formigueiro"><div class="f"><i id="fb"></i></div><span id="fd">0/6</span><b id="fc" aria-label="Comida às costas" style="color:#c8451b"></b></div>
  <span class="sp"></span>
  <div class="p" id="score" aria-label="Pontos"><span id="sc">0</span></div>
  <div class="p" id="lives" aria-label="Vidas"></div>
@@ -93,7 +93,7 @@ const cfg=d=>({rain:d>=2,rainEvery:Math.max(.55,2.3-.22*(d-2))/DIF[dif].perigo,w
  spiders:d>=3?2+(d>=6)+(d>=9):0,spSpd:Math.min(4.4,2.7+.17*d)*DIF[dif].perigo,beetles:d>=4?2+(d>=8):0,
  shoe:d>=5,shoeEvery:Math.max(3.6,8-.5*(d-5))/DIF[dif].perigo,cap:Math.round(CAP0+CAP1*Math.min(d,6))+(d%15===5?8:0)});
 const NEWS={
- 1:'Apanha comida e leva-a ao formigueiro. Quanto mais levares de uma vez, mais pontos! Com mais de 3 peças, cada salto deixa cair uma.',
+ 1:'Apanha comida e leva-a ao formigueiro. Só conta depois de entregue. Quanto mais levares de uma vez, mais pontos! Com mais de 3 peças, cada salto deixa cair uma.',
  2:'Começou a chover: foge das sombras azuis! Há uma formiga perdida para levares a casa, e poderes dentro das bolhas.',
  3:'Há aranhas! Perseguem quem leva comida, mas podes saltar-lhes por cima. E olho no morango dourado!',
  4:'Chegou um escaravelho ladrão: rouba-te a peça de cima. Cai-lhe em cima com um salto e ele larga uma bolacha!',
@@ -253,7 +253,7 @@ function update(dt){
   if(ze.stun<=0&&dist(m,ze)<.62&&ze.z<.9&&!(m.drop&&m.born<.45)&&!(m.ceu&&m.born<.6)){
    if(weight()+KINDS[m.k].w>MAXW){if(fullT<=0){pop(ze.x,ze.y-2.8,'Pilha cheia!','#ffd166');fullT=1.5}continue}
    ze.stack.push(m.k);crumbs.splice(i,1);brilho(m.x,m.y,8,'#ffe27a');SOM.apanha(ze.stack.length);
-   if(m.k==='a')pop(m.x,m.y-.5,'Açúcar!','#fff');if(m.k==='g')pop(m.x,m.y-.8,'De ouro!','#ffd23f');
+   pop(m.x,m.y-(m.k==='g'?.8:.5),(m.k==='a'?'Açúcar! +':m.k==='g'?'De ouro! +':'+')+KINDS[m.k].v,m.k==='g'?'#ffd23f':'#fff');
   }}
  // entregar
  if(ze.stack.length&&dist(ze,hill())<HILL){
@@ -318,7 +318,7 @@ const CENA={"casa": [0, 0, 640, 640, 150, 200], "casa1": [642, 0, 640, 640, 150,
 const FATO=(()=>{const a=(ZF.me()||{}).avatar||'';return /^(ze|f)-/.test(a)?a:'ze-gamer'})();
 const IM={};let pronto=false;
 Promise.all([['chao','zf-chao.webp'],['cena','zf-cena.webp'],['bichos','zf-bichos.webp'],['ze','zf-'+FATO+'.webp']].map(async([k,u])=>{IM[k]=await ZF.loadImg(u)||(k==='ze'?await ZF.loadImg('zf-ze-gamer.webp'):null)})).then(()=>{
- sombraZe();document.getElementById('mor').src=(()=>{const c=document.createElement('canvas');icone(c,'morango');return c.toDataURL()})();
+ sombraZe();document.getElementById('mor').src=(()=>{const c=document.createElement('canvas');icone(c,'casa1');return c.toDataURL()})();
  pronto=true;const g=document.getElementById('go');if(state==='ready')showReady();else if(g)g.disabled=false});
 // miniatura de um objecto para os painéis
 function icone(c,n){if(!IM.cena)return;const r=CENA[n];c.width=c.height=96;const k=96/Math.max(r[2],r[3])*1.12,x=c.getContext('2d');x.drawImage(IM.cena,r[0],r[1],r[2],r[3],48-r[2]*k/2,(n==='casa'?40:46)-r[3]*k/2,r[2]*k,r[3]*k)}
@@ -469,7 +469,7 @@ function fit(){
 }
 const mem={};function put(id,v){if(mem[id]!==v){mem[id]=v;document.getElementById(id).textContent=v}}
 function hud(){
- put('sc',String(score).replace(/\B(?=(\d{3})+$)/g,'\u202f'));put('fd',food+'/'+quota);put('tm',String(Math.ceil(time)));put('dy',String(day));
+ put('sc',String(score).replace(/\B(?=(\d{3})+$)/g,'\u202f'));{const c=ze?ze.stack.reduce((s,k)=>s+KINDS[k].v,0):0;put('fd',food+'/'+quota);put('fc',c?'+'+c:'')}put('tm',String(Math.ceil(time)));put('dy',String(day));
  const w=Math.round(Math.min(1,food/quota)*100)+'%';if(mem.w!==w)document.getElementById('fb').style.width=mem.w=w;
  const f=Math.round((1-time/DIF[dif].tempo)*200)/200;if(mem.f!==f){mem.f=f;const a=Math.PI*(1-f),c=document.getElementById('sol');c.setAttribute('cx',37+29*Math.cos(a));c.setAttribute('cy',32-25*Math.sin(a));c.setAttribute('fill',f>.75?'#ff6a2b':'#ffb51f')}
  document.getElementById('fdBox').classList.toggle('ok',food>=quota);
@@ -479,7 +479,7 @@ const HEART='<svg width="21" height="20" viewBox="0 0 24 22"><path d="M12 20.500
 function lifeIcons(){const l=document.getElementById('lives');l.innerHTML=lives>3?HEART+'<span>×'+lives+'</span>':HEART.repeat(Math.max(0,lives))+HEART.replace('#ee2f45','#dcc19a').replace('.7)','0)').repeat(Math.max(0,3-lives));l.setAttribute('aria-label','Vidas: '+lives)}
 function panel(h){ov.innerHTML=h?`<div class="panel">${h}</div>`:'';ov.querySelectorAll('canvas[data-i]').forEach(c=>icone(c,c.dataset.i))}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function showReady(){const t=ZF.top('zeformiga');
+function showReady(){best=ZF.best('zeformiga');const t=ZF.top('zeformiga');
  panel(`<img class="hero" src="${ZF.avatarSrc()}" alt=""><h1>A Grande Colheita</h1><p>Ajuda o Zé Formiga a encher o formigueiro antes do pôr-do-sol. Leva várias peças de uma vez para multiplicar os pontos, mas cuidado: carregado andas mais devagar!</p>${t?`<p>Formiga n.º 1: <b>${esc(t.name)} · ${t.score}</b></p>`:''}<p>O teu recorde: <b>${best}</b></p><p>Dificuldade</p><div style="display:flex;gap:8px;justify-content:center">${[1,2,3].map(d=>`<button class="chip${d===dif?' on':''}" data-dif="${d}" aria-pressed="${d===dif}">${DIF[d].n}</button>`).join('')}</div><button class="cta" id="go"${pronto?"":" disabled"}>${pronto?"Começar":"A preparar o jardim…"}</button><div class="linha"><button class="ghost" id="meds">Medalhas ${Object.keys(prog.med).length}/${Object.keys(MED).length}</button><button class="ghost" id="ajuda">Como se joga</button></div>`);
  document.getElementById('go').onclick=start;document.getElementById('meds').onclick=verMedalhas;document.getElementById('ajuda').onclick=ajuda}
 function ajuda(){const T=TOQUE;panel(`<h1>Como se joga</h1><ul class="aj"><li><canvas data-i="morango"></canvas>${T?'Arrasta o dedo para andar. Toca em Saltar, ou com outro dedo no ecrã, para saltar.':'Setas ou WASD para andar, espaço para saltar, P para pausar.'}</li><li><canvas data-i="casa"></canvas>Entregas com 2 ou mais peças, umas a seguir às outras, fazem uma série: cada uma vale mais 25 %.</li><li><canvas data-i="cog"></canvas>Salta para cima de um cogumelo e vais mais longe.</li><li><canvas data-i="mel"></canvas>Mel: corres mais depressa.</li><li><canvas data-i="folha"></canvas>Escudo de folha: aguenta um toque.</li><li><canvas data-i="trevo"></canvas>Trevo: a comida vem ter contigo.</li><li><canvas data-i="dourado"></canvas>Morango dourado: vale 8 e aparece uma vez por dia.</li></ul>${botoesSom()}<button class="cta" id="volta">Voltar</button>`);document.getElementById('volta').onclick=showReady}
@@ -489,7 +489,7 @@ function showIntro(){
  document.getElementById('go').onclick=()=>{panel('');state='play';last=0}}
 function start(){day=1;score=0;lives=DIF[dif].vidas;lifeIcons();setupDay();state='intro';showIntro()}
 function endDay(){
- if(food<quota){gameOver('fome');return}
+ vejaMissao();if(food<quota){gameOver('fome');return}
  if(mis.fim&&!est.feita&&mis.v()>=mis.n){est.feita=true;score+=200}
  const alem=Math.ceil(quota*1.5),E=[true,est.feita,food>=alem],ne=E.filter(Boolean).length;prog.est+=ne;
  const extra=food-quota,bonus=100*day+20*extra+100*(ne-1);score+=bonus;state='inter';ze.stack=[];ze.z=0;
@@ -501,12 +501,12 @@ function endDay(){
 }
 async function gameOver(why){
  state='over';SOM.fim();guarda();hud();const rec=score>best,prev=best;if(rec)best=score;
- panel(`<p>${why==='fome'?'O sol pôs-se e faltou comida':'Ficaste sem vidas'}</p><h1>Fim da colheita</h1><div class="big">${score}</div>${rec?'<p><b>Novo recorde!</b></p>':`<p>O teu recorde: ${prev}</p>`}<p>Chegaste ao dia ${day} · ${DIF[dif].n} · ${prog.est} estrelas ao todo</p><button class="cta" id="again">Jogar outra vez</button><button class="ghost" id="menu">Mudar dificuldade</button><button class="ghost" id="home">Voltar ao Formigueiro</button>`);
- document.getElementById('again').onclick=start;document.getElementById('menu').onclick=showReady;document.getElementById('home').onclick=ZF.home;
+ panel(`<p>${why==='fome'?'O sol pôs-se: '+(quota-food===1?'faltou 1':'faltaram '+(quota-food))+' de comida'+(ze.stack.length?', e levavas '+ze.stack.reduce((s,k)=>s+KINDS[k].v,0)+' às costas por entregar':''):'Ficaste sem vidas'}</p><h1>Fim da colheita</h1><div class="big">${score}</div>${rec?'<p><b>Novo recorde!</b></p>':`<p>O teu recorde: ${prev}</p>`}<p>Chegaste ao dia ${day} · ${DIF[dif].n} · ${prog.est} estrelas ao todo</p><button class="cta" id="again">Jogar outra vez</button><button class="ghost" id="menu">Mudar dificuldade</button><button class="ghost" id="home">Voltar ao Formigueiro</button>`);
+ document.getElementById('again').onclick=start;document.getElementById('menu').onclick=menuJogo;document.getElementById('home').onclick=ZF.home;
  if(score>0)await ZF.submit('zeformiga',score,dif);
 }
 function pause(){
- if(state==='play'){state='pause';joy.on=false;panel(`<h1>Pausa</h1><p>Dia ${day} · ${food}/${quota} de comida</p><p>Missão: <b>${mis.t}</b>${est.feita?' ✓':mis.fim?'':` (${Math.min(mis.n,mis.v())}/${mis.n})`}</p>${botoesSom()}<button class="cta" id="cont">Continuar</button><button class="ghost" id="home">Voltar ao Formigueiro</button>`);
+ if(state==='play'){state='pause';joy.on=false;panel(`<h1>Pausa</h1><p>Dia ${day} · ${food}/${quota} de comida</p><p>Missão: <b>${mis.t}</b>${est.feita?' ✓':mis.fim?'':` (${Math.min(mis.n,mis.v())}/${mis.n})`}</p>${botoesSom()}<button class="cta" id="cont">Continuar</button><div class="linha"><button class="ghost" id="outra">Recomeçar</button><button class="ghost" id="menu">Menu</button><button class="ghost" id="home">Sair</button></div>`);document.getElementById('outra').onclick=()=>{ZF.guardaPartida?.();start()};document.getElementById('menu').onclick=menuJogo;
   document.getElementById('cont').onclick=()=>{panel('');state='play';last=0};document.getElementById('home').onclick=ZF.home}
  else if(state==='pause'){panel('');state='play';last=0}
 }
@@ -521,7 +521,11 @@ addEventListener('pointerdown',e=>{if(state!=='play'||(e.target!==cv&&e.target!=
 addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===joy.id)joy.on=false});
 const bs=document.getElementById('salta');if(!TOQUE)bs.remove();else bs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bs.classList.add('on');saltar()});for(const t of['pointerup','pointercancel','pointerleave'])bs.addEventListener(t,()=>bs.classList.remove('on'));
-document.getElementById('pz').onclick=pause;document.getElementById('back').onclick=ZF.home;
+document.getElementById('pz').onclick=pause;
+// a seta sobe sempre um nível: jogo → pausa → menu → Formigueiro
+document.getElementById('back').onclick=()=>{const v=document.getElementById('volta');if(v)v.click();else if(state==='play')pause();else if(state==='ready')ZF.home();else menuJogo()};
+function menuJogo(){ZF.guardaPartida?.();state='ready';score=0;day=1;setupDay();lifeIcons();hud();showReady()}
+ZF.naPartida?.(()=>['play','pause','intro','inter'].includes(state)&&score>0?{m:'zeformiga',s:score,l:dif}:null);
 function lose(){keys.U=keys.D=keys.L=keys.R=false;joy.on=false;if(state==='play')pause()}
 addEventListener('blur',lose);document.addEventListener('visibilitychange',()=>{if(document.hidden)lose()});
 addEventListener('resize',fit);

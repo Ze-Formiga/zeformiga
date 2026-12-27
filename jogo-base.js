@@ -7,7 +7,7 @@ const ZF=(()=>{
  const tokOf=n=>n&&(LS.get('snake-net',{}).tokens||{})[n.toLowerCase()]?.token;
  const me=()=>{const n=player();return (LS.get('arcade-players',[])).find(p=>p.name===n)||(n?{name:n}:null)};
  async function rpc(fn,args){
-  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:true,headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
  }
  // melhor pontuação guardada (do servidor, via entrada) e local
@@ -17,7 +17,8 @@ const ZF=(()=>{
   const loc=LS.get('zf-best',{});return Math.max(b,loc[n+'|'+mode]||0);
  }
  function top(mode){let t=null;for(const r of LS.get('arcade-records',[]))if(r.mode===mode&&(!t||r.score>t.score))t=r;return t}
- async function flush(){
+ let fila=Promise.resolve();const flush=()=>fila=fila.then(envia,envia);
+ async function envia(){
   const net=LS.get('snake-net',{});const q=net.queue||[];if(!q.length)return;
   const done=new Set();
   for(const x of q){const t=tokOf(x.n);if(!t)continue;
@@ -36,12 +37,16 @@ const ZF=(()=>{
  }
  const avatarSrc=()=>{const p=me();return p&&p.avatar?`av-${p.avatar}.webp`:'av-ze-gamer.webp'};
  function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
- function home(){location.href='./?jogos=1'}
+ // partida a meio: ao sair, recomeçar ou fechar a app, os pontos já feitos contam para o recorde
+ let curso=null;function naPartida(f){curso=f}
+ function guardaPartida(){try{const c=curso&&curso();if(c&&c.s>best(c.m))submit(c.m,c.s,c.l)}catch(e){}}
+ addEventListener('pagehide',guardaPartida);
+ function home(){guardaPartida();location.href='./?jogos=1'}
  // sem jogador escolhido, volta à entrada
  function guard(){if(!player()||!tokOf(player())){location.replace('./');return false}return true}
  // tema: cor de fundo como na entrada
  function ground(){const ui=LS.get('arcade-ui',{});return ui}
  let actx=null,sound=LS.get('snake-capa',{}).sound!==false;
  function beep(f,d,type){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
- return {rpc,player,me,best,top,submit,flush,avatarSrc,loadImg,home,guard,beep,LS};
+ return {rpc,player,me,best,top,submit,flush,avatarSrc,loadImg,home,guard,beep,LS,naPartida,guardaPartida};
 })();
