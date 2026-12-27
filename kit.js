@@ -83,6 +83,6 @@ const K=(()=>{
   addEventListener('keydown',e=>{if(K.state==='play'&&O.tecla&&O.tecla(e,true)){e.preventDefault();return}if(e.key==='p'||e.key==='P'||e.key==='Escape')K.pausa();else if((e.key==='Enter'||e.key===' ')&&!(e.target&&e.target.tagName==='BUTTON')){const g=$('go')||$('cont')||$('volta');if(g&&!g.disabled){e.preventDefault();g.click()}}});addEventListener('keyup',e=>{if(O.tecla)O.tecla(e,false)});
   const larga=()=>{if(O.larga)O.larga();if(K.state==='play')K.pausa()};addEventListener('blur',larga);document.addEventListener('visibilitychange',()=>{if(document.hidden)larga()});addEventListener('resize',fit);
   fit();K.panel(`<h1>${o.nome}</h1><p>A preparar o jogo…</p>`);requestAnimationFrame(loop);
-  const falta=(await Promise.all(o.imgs.map(async k=>{const f=[].concat(SHEETS[k]);let i=await ZF.loadImg(f[0]);if(!i&&f[1])i=await ZF.loadImg(f[1]);if(i)IM[k]=i;return !!i}))).some(x=>!x);try{await Promise.race([document.fonts.load('700 20px Poppins'),new Promise(r=>setTimeout(r,800))])}catch(e){}
+  const falta=(await Promise.all(o.imgs.map(async k=>{const f=o.soZe&&k==='ze'&&!/^ze-/.test(FATO)?['sl-ze-gamer.webp']:[].concat(SHEETS[k]);let i=await ZF.loadImg(f[0]);if(!i&&f[1])i=await ZF.loadImg(f[1]);if(i)IM[k]=i;return !!i}))).some(x=>!x);try{await Promise.race([document.fonts.load('700 20px Poppins'),new Promise(r=>setTimeout(r,800))])}catch(e){}
   if(falta){K.falhou();return}K.pronto=true;if(o.depois)o.depois();fit();O.pronto()};
  return K})();
