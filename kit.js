@@ -12,7 +12,7 @@ const SOM=(()=>{
  let K_VOZ=1;const ESC=[262,294,330,392,440,523,587,659],MEL=K_MEL,BX=[131,131,175,196,131,175,196,131];
  function musica(on,vivo){if(!c||!P.m)return;if(!on||c.state!=='running'){prox=0;return}const d=vivo?.15:.2;if(prox<c.currentTime)prox=c.currentTime+.05;
   while(prox<c.currentTime+.25){const t=prox-c.currentTime,i=passo%64,m=MEL[i];if(m>=0){n(ESC[m]*2,t,.28,.055,'sine',0,gm);n(ESC[m]*8,t,.05,.012,'sine',0,gm)}if(i%8===0)n(BX[i>>3],t,.5,.10,'triangle',0,gm);if(i%8===4)n(BX[i>>3]*1.5,t,.3,.06,'triangle',0,gm);if(i%4===2)n(3200,t,.02,.012,'square',0,gm);passo++;prox+=d}}
- return {liga,musica,P,muda(k){P[k]=!P[k];ZF.LS.set('zf-som',P);liga();if(gm){gm.gain.value=P.m?.5:0;ge.gain.value=P.e?1:0}},
+ return {liga,musica,P,n,r,ac:()=>c,gm:()=>gm,muda(k){P[k]=!P[k];ZF.LS.set('zf-som',P);liga();if(gm){gm.gain.value=P.m?.5:0;ge.gain.value=P.e?1:0}},
   apanha(q){n(500*Math.pow(1.122,q),0,.12,.12,'triangle');n(1000*Math.pow(1.122,q),.03,.1,.05)},
   entrega(q){[523,659,784,1047,1319].slice(0,Math.min(5,1+(q>>1))).forEach((f,i)=>n(f,i*.07,.22,.12,'triangle'))},
   serie(q){n(880*Math.pow(1.122,q),.12,.3,.09,'sine');n(1320*Math.pow(1.122,q),.2,.35,.07)},
