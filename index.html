@@ -83,6 +83,7 @@ h1,h2{margin:0;font-family:var(--fh)}
 .qr{background:#fff;padding:18px;border-radius:24px;align-self:center}
 .search{position:relative}
 .badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--ac);color:var(--on)}
+.n1g{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}.n1g .row{min-width:0;gap:8px}@media(min-width:600px){.n1g{grid-template-columns:1fr 1fr 1fr;gap:12px}}.n1{min-width:0;line-height:1.25}.n1>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.n1 .sub{font-size:14px}.n1n{font-size:16px;font-weight:700}.n1p{font-size:15px;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 /* A · Autocolantes */
 .tA{--g:#a98bff;--tx:#2b2540;--mu:#4a4166;--ac:#2b2540;--on:#ffd166;--er:#b00020;--fh:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Bricolage Grotesque',system-ui,sans-serif;--lj:flex-start}
@@ -123,7 +124,7 @@ h1,h2{margin:0;font-family:var(--fh)}
 <script>
 const AVM={"rato": {"n": "Ratinho", "g": "amigos", "v": "#701fd4", "e": "#280b4c", "t": "white"}, "coelho": {"n": "Coelho", "g": "amigos", "v": "#fc6c03", "e": "#562501", "t": "ink"}, "joaninha": {"n": "Joaninha", "g": "amigos", "v": "#01c1bb", "e": "#005654", "t": "ink"}, "formiga": {"n": "Formiga", "g": "amigos", "v": "#0e1e44", "e": "#0f2048", "t": "white"}, "pintainho": {"n": "Pintainho", "g": "amigos", "v": "#e80954", "e": "#53031e", "t": "white"}, "duende": {"n": "Duende", "g": "amigos", "v": "#02832a", "e": "#01561b", "t": "white"}, "ze-gamer": {"n": "Zé gamer", "g": "formigas", "v": "#410a82", "e": "#290650", "t": "white"}, "ze-piloto": {"n": "Zé piloto", "g": "formigas", "v": "#081940", "e": "#091f4d", "t": "white"}, "ze-rebelde": {"n": "Zé rebelde", "g": "formigas", "v": "#cf310a", "e": "#531404", "t": "white"}, "ze-inventora": {"n": "Zé inventor", "g": "formigas", "v": "#02a6ae", "e": "#015256", "t": "ink"}, "f-agente-secreto": {"n": "Agente secreto", "g": "formigas", "v": "#01606a", "e": "#014e56", "t": "white"}, "f-atleta": {"n": "Atleta", "g": "formigas", "v": "#d04003", "e": "#561a01", "t": "white"}, "f-aviadora": {"n": "Aviadora", "g": "formigas", "v": "#07a86c", "e": "#035335", "t": "ink"}, "f-dancarina": {"n": "Dançarina", "g": "formigas", "v": "#400270", "e": "#310155", "t": "white"}, "f-gamer": {"n": "A Gamer", "g": "formigas", "v": "#005ba8", "e": "#002f56", "t": "white"}, "f-gulosa": {"n": "Gulosa", "g": "formigas", "v": "#e3196d", "e": "#4e0925", "t": "white"}, "f-imperadora": {"n": "Imperadora", "g": "formigas", "v": "#00246c", "e": "#001d56", "t": "white"}, "f-ladra-bolachas": {"n": "Ladra de bolachas", "g": "formigas", "v": "#d32d6e", "e": "#480f25", "t": "white"}, "f-pirata": {"n": "Pirata", "g": "formigas", "v": "#015983", "e": "#003a56", "t": "white"}, "f-rainha": {"n": "Rainha", "g": "formigas", "v": "#012d81", "e": "#011e56", "t": "white"}, "f-rapper": {"n": "Rapper", "g": "formigas", "v": "#420281", "e": "#2c0155", "t": "white"}, "f-superforte": {"n": "Superforte", "g": "formigas", "v": "#d24302", "e": "#561b01", "t": "white"}};
 const AV=Object.fromEntries(Object.keys(AVM).map(k=>[k,`<img src="av-${k}.webp" alt="">`]));
-const VERSAO=33;
+const VERSAO=34;
 const SB_URL='https://dfegdhybvopcwolzpthj.supabase.co',SB_KEY='sb_publishable_Kbyt_2ytEzcGNCCoyMmjwg_5IEREcxm';
 const AVK=['rato','coelho','joaninha','formiga','pintainho','duende'];
 const AVN=Object.fromEntries(Object.entries(AVM).map(([k,v])=>[k,v.n]));
@@ -147,7 +148,7 @@ function unlock(name){const u=SS.get('arcade-unlocked',[]);if(!u.includes(name))
 const isUnlocked=name=>SS.get('arcade-unlocked',[]).includes(name);
 
 let players=LS.get('arcade-players',[]),records=LS.get('arcade-records',[]),online=true;
-let honraJogo='cobra',adm=null,admSel=-1,admArm='',admData=null,splash=null,splashT=0,view='entrada',sel=null,err='',msg='',q='',form={name:'',avatar:'ze-gamer',kind:'none'},pin=null,busy=false;
+let honraJogo=LS.get('arcade-ult','')||'',adm=null,admSel=-1,admArm='',admData=null,splash=null,splashT=0,view='entrada',sel=null,err='',msg='',q='',form={name:'',avatar:'ze-gamer',kind:'none'},pin=null,busy=false;
 
 async function rpc(fn,args){
  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
@@ -168,6 +169,8 @@ const P=name=>players.find(p=>p.name===name);
 const avOf=p=>AV[(p&&p.avatar)||'']||null;
 function avHtml(p,cls='av'){const s=avOf(p);if(s)return `<span class="${cls}">${s}</span>`;const l=esc((p&&p.name||'?').slice(0,1).toUpperCase());return `<span class="${cls}" style="border-radius:28%;background:#ffd166;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;font-size:44px;color:#2b2540;border:3px solid #2b2540">${l}</span>`}
 const GAMES={cerco:{n:'Noite de Cerco',modes:['cerco'],url:'cerco.html'},trincas:{n:'Trincas',modes:['trincas'],url:'trincas.html'},torroes:{n:'Torrões',modes:['torroes'],extra:['torroes3m','3 minutos'],url:'torroes.html'},enxame:{n:'Enxame',modes:['enxame'],url:'enxame.html'},ricochete:{n:'Ricochete',modes:['ricochete'],url:'ricochete.html'},escava:{n:'Escavadores',modes:['escava'],url:'escava.html'},migalhas:{n:'Migalhas',modes:['migalhas'],url:'migalhas.html'},cobra:{n:'Cobra',modes:['classico','orbita','livre','espiral'],url:'cobra.html'},labirinto:{n:'Labirinto',modes:['labirinto'],url:'labirinto.html'},saltos:{n:'Saltos',modes:['saltos'],url:'saltos.html'},zeformiga:{n:'A Grande Colheita',modes:['zeformiga'],url:'zeformiga.html'}};
+// clássicos sóbrios: abrem directamente (sem a aposta do Zé) e guardam os resultados neste aparelho
+const CLAS={quilate:{n:'Quilate',k:'qu-dados',url:'quilate.html',i:'<img src="jogo-quilate.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',r:d=>{const m=Math.max(d.dia&&d.dia.p||0,d.tempo||0,d.treino||0);return m?'Recorde: '+nf(m):''}},tangente:{n:'Tangente',k:'tg-dados',url:'tangente.html',i:'<img src="jogo-tangente.webp" alt="" style="width:100%;height:100%;border-radius:20px;border:3px solid #2b2540;box-sizing:border-box">',r:d=>{const n=Object.keys(d.n||{}).length;return n?n+' de 48 níveis':d.fim?'Recorde: '+nf(d.fim):''}}};
 const DIFN={1:'Fácil',2:'Normal',3:'Difícil'},DIFC={1:'Normal',2:'Difícil',3:'Pesadelo'},difN=r=>(r.mode==='cerco'?DIFC:DIFN)[r.level];
 const nf=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f');
 const bestG=(name,g)=>records.filter(r=>r.name===name&&GAMES[g].modes.includes(r.mode)).reduce((m,r)=>Math.max(m,r.score),0);
@@ -239,12 +242,13 @@ function render(){
  else if(view==='jogos'){
   const me=P(curPlayer());if(!me){view='entrada';return render()}
   const guest=false;
-  const card=g=>{const b=bestG(me.name,g);return `<button class="card jg" data-k="jogo:${g}"><span class="ic">${ICON[g]}</span><b>${GAMES[g].n}</b><span class="rc">${b?'Recorde: '+nf(b):'Por estrear'}</span></button>`};
+  const card=g=>{const b=bestG(me.name,g);return `<button class="card jg" data-k="jogo:${g}"><span class="ic">${ICON[g]}</span><b>${GAMES[g].n}</b>${b?`<span class="rc">Recorde: ${nf(b)}</span>`:''}</button>`};
+  const cardC=g=>{const r=CLAS[g].r(LS.get(CLAS[g].k+'|'+me.name,{}));return `<button class="card jg" data-k="clas:${g}"><span class="ic">${CLAS[g].i}</span><b>${CLAS[g].n}</b>${r?`<span class="rc">${r}</span>`:''}</button>`};
   const tops=Object.keys(GAMES).map(g=>[g,topG(g)]).filter(([,t])=>t);
   h=`<div class="top">${guest?'':avHtml(me)}<div class="who"><span>${guest?'A jogar':'Olá,'}</span><b>${guest?'sem nome':esc(me.name)}</b></div><button class="ghost" style="margin-left:auto" data-k="trocar">Trocar</button></div>
   <h1 style="font-size:32px">O que jogamos hoje?</h1>
-  <div class="jgs">${['zeformiga','trincas','cerco','torroes','enxame','ricochete','escava','migalhas','cobra','labirinto','saltos'].map(card).join('')}</div>
-  ${tops.length?`<div class="card" style="padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 10px"><span class="sub" style="grid-column:1/-1">Formiga n.º 1</span>${tops.map(([g,t])=>`<div class="row">${avHtml(P(t.name)||{name:t.name},'av mini')}<div><span class="sub">${GAMES[g].n}</span><div style="font-size:16px;font-weight:700;overflow-wrap:anywhere">${esc(t.name)} · ${nf(t.score)}</div></div></div>`).join('')}</div>`:''}
+  <div class="jgs">${['zeformiga','trincas','cerco','torroes','enxame','ricochete','escava','migalhas','cobra','labirinto','saltos'].map(card).join('')}${Object.keys(CLAS).map(cardC).join('')}</div>
+  ${tops.length?`<div class="card n1g" style="padding:12px 16px"><span class="sub" style="grid-column:1/-1">Formiga n.º 1</span>${tops.map(([g,t])=>`<div class="row">${avHtml(P(t.name)||{name:t.name},'av mini')}<div class="n1"><span class="sub">${GAMES[g].n}</span><div class="n1n">${esc(t.name)}</div><div class="n1p">${nf(t.score)}</div></div></div>`).join('')}</div>`:''}
   <div class="two"><button class="card btn" data-k="perfil">O meu perfil</button><button class="card btn" data-k="honra">Quadro de honra</button></div>
   <button class="card btn" data-k="qr">Convidar para o Formigueiro</button>`;
  }
@@ -430,11 +434,12 @@ function act(k){
  if(k==='jogos'){view='jogos';err='';msg='';return render()}
  if(k==='perfil'){view='perfil';err='';msg='';return render()}
  if(k.startsWith('jogo:')){
-  const g=k.slice(5),me=P(curPlayer()),b=me?bestG(me.name,g):0,T=Math.max(100,Math.ceil((b+30)/50)*50),v=ZE[Math.floor(Math.random()*ZE.length)];
+  const g=k.slice(5);LS.set('arcade-ult',honraJogo=g);const me=P(curPlayer()),b=me?bestG(me.name,g):0,T=Math.max(100,Math.ceil((b+30)/50)*50),v=ZE[Math.floor(Math.random()*ZE.length)];
   const F={gamer:`O Zé gamer aposta que não passas dos ${T} pontos!`,piloto:`O Zé piloto acelerou: chegas aos ${T}?`,rebelde:`O Zé rebelde duvida que faças ${T}. Mostra-lhe!`,inventora:`O Zé inventor fez as contas: ${T} é o teu próximo recorde.`};
   splash={v,frase:F[v],url:GAMES[g].url,jogo:GAMES[g].n};view='splash';render();clearTimeout(splashT);splashT=setTimeout(()=>act('irjogo'),2200);return}
  if(k==='irjogo'){clearTimeout(splashT);location.href=splash&&splash.url||'cobra.html';return}
- if(k==='honra'){view='honra';render();refresh();return}
+ if(k.startsWith('clas:')){location.href=CLAS[k.slice(5)].url;return}
+ if(k==='honra'){if(!GAMES[honraJogo]){const n=curPlayer(),r=records.filter(r=>r.name===n).concat(records)[0];honraJogo=r&&Object.keys(GAMES).find(g=>GAMES[g].modes.includes(r.mode))||'cobra'}view='honra';render();refresh();return}
  if(k.startsWith('hj:')){honraJogo=k.slice(3);return render()}
  if(k==='admin'){err='';msg='';if(adm){view='rei';return render()}return openPin({title:'Rei do Formigueiro',hint:'Código de 6 algarismos',kind:'num',len:6,then:'rei'})}
  if(k.startsWith('rei:'))return reiAct(k.slice(4));
